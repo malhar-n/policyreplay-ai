@@ -1,7 +1,9 @@
 import os
+from google.genai import errors
 from dotenv import load_dotenv
 from google import genai
-import json
+from schemas import PolicyRule
+from pydantic import ValidationError
 
 load_dotenv()
 
@@ -10,56 +12,81 @@ model_name = os.getenv("GEMINI_MODEL")
 
 client = genai.Client(api_key=api_key)
 
-policy="Normal incidents must be escalated within 120 minutes "
 
-prompt= f"""
-You are an operational policy analyst.
+def extract_policy(policy):
 
-Extract the following information from the given policy
+    prompt = f"""
+    You are an operational policy analyst.
 
-1. incident_type
-2. attribute
-3. operator 
-4. threshold
-5. unit
+    Extract the following information:
 
-Instructions:
-- Return only valid JSON.
-- Do not provide explanations.
-- Use null for missing information.
-- Do not invent any information.
-- Use escalation_time as the attribute for escalation deadlines.
-- Interpret "within" as <= operator.
+    1. incident_type
+    2. attribute
+    3. operator
+    4. threshold
+    5. unit
 
-Policy : {policy}
-"""
+    Instructions:
+    - Return only valid JSON.
+    - Do not provide explanations.
+    - Use null for missing information.
+    - Do not invent information.
+    - Use lowercase for incident_type.
+    - Use escalation_time for escalation deadlines.
+    - Interpret "within" as the <= operator.
+    - If no numerical deadline is specified,
+      set threshold, operator and unit to null.
+    - Only extract incident escalation policies.
+    - If the policy is outside the supported domain,
+    return null for every field.
+    - Never force an unsupported policy into a supported category.
+    - If incident severity is unspecified, return null
+    for incident_type.
 
-response = client.interactions.create(
-    model=model_name,
-    input=prompt,
-    store=False
-)
+    Policy: {policy}
+    """
 
-raw_output = response.output_text.strip()
+    response = client.interactions.create(
+        model=model_name,
+        input=prompt,
+        store=False,
+        response_format={
+            "type": "text",
+            "mime_type": "application/json",
+            "schema": PolicyRule.model_json_schema()
+        }
+    )
 
-raw_output = raw_output.removeprefix("```json")
-raw_output = raw_output.removeprefix("```")
-raw_output = raw_output.removesuffix("```")
-raw_output = raw_output.strip()
+    rule = PolicyRule.model_validate_json(
+        response.output_text
+    )
 
-rule = json.loads(raw_output)
+    return rule
 
-print("Extracted rule:", rule)
-print("Data type:", type(rule))
+if __name__ == "__main__":
 
-print("Incident type:", rule["incident_type"])
-print("Attribute:", rule["attribute"])
-print("Operator:", rule["operator"])
-print("Threshold:", rule["threshold"])
-print("Unit:", rule["unit"])
+    policy = input("Enter policy: ")
 
-if rule["threshold"] is None:
-    print("Policy requires human review\n Numerical threshold is missing  ")
+    try:
+        rule = extract_policy(policy)
 
-else:
-    print("Policy is evaluable\n Expected threshold :",rule["threshold"])
+        print(rule.model_dump_json(indent=4))
+
+        if any(value is None
+               for value in rule.model_dump().values()):
+
+            print("Policy requires human review.")
+
+        else:
+            print("Policy structure validated.")
+            print("Awaiting human approval.")
+
+    except ValidationError as e:
+        print("Policy validation failed.")
+        print(e)
+
+    except errors.APIError as e:
+        print("Gemini API request failed.")
+        print(e)
+
+    print(PolicyRule.model_json_schema())

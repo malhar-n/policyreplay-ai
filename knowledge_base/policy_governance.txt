@@ -1,0 +1,30 @@
+Document: Policy Evaluation Governance
+Document ID: PG-001
+Version: 1.0
+
+Policy Validation
+
+All extracted operational rules must undergo
+structural validation and human approval.
+
+Unsupported metrics must not be invented.
+Ambiguous policy requirements require human review.
+
+Historical Policy Replay
+
+Existing and proposed policies must target the
+same incident population and operational metric
+for direct comparison.
+
+Historical incidents are classified as compliant,
+violation, or unknown.
+
+Compliance and evaluation coverage must be
+reported separately.
+
+Historical replay measures retrospective policy
+compliance. It does not predict future employee
+behaviour or establish causal operational impact.
+
+All numerical results must be calculated using
+the deterministic analytical engine.

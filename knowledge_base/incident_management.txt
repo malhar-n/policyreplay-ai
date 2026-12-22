@@ -1,0 +1,25 @@
+Document: Incident Management Guidelines
+Document ID: IM-001
+Version: 1.0
+
+Incident Classification
+
+Incidents are classified according to their recorded
+business impact. Supported impact classifications are
+low, medium, high, and major.
+
+High-impact incidents require prioritized handling.
+Major-impact incidents represent significant
+operational disruption.
+
+Resolution Management
+
+Resolution performance is measured using elapsed
+calendar time between the first recorded incident
+event and the first recorded resolution event.
+
+Incidents without a recorded resolution must not
+automatically be considered compliant.
+
+Resolution deadlines are defined by the policy
+being evaluated.

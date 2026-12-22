@@ -1,0 +1,28 @@
+Document: Assignment Management Guidelines
+Document ID: AM-001
+Version: 1.0
+
+Assignment Waiting
+
+An assignment waiting interval begins when an
+incident enters Awaiting Assignment status.
+
+The interval ends when the incident transitions
+to a different recorded status.
+
+Repeated consecutive Awaiting Assignment events
+belong to the same waiting interval.
+
+An incomplete waiting interval introduces
+uncertainty into compliance evaluation.
+
+A previously observed violation of an upper
+waiting-time limit remains a violation.
+
+Organizational Transfers
+
+Organizational group changes represent observed
+transfers between consecutive event records.
+
+A group change does not necessarily indicate
+an escalation or operational failure.

@@ -1,0 +1,27 @@
+Document: Operational Metric Definitions
+Document ID: MD-001
+Version: 1.0
+
+Resolution Time
+
+The resolution_time metric represents the elapsed
+minutes between the first recorded incident event
+and the first recorded Resolved status.
+
+Assignment Waiting Time
+
+The assignment_wait_time metric represents the
+maximum duration of a completed observed Awaiting
+Assignment interval within an incident.
+
+Group Change Count
+
+The group_change_count metric represents the number
+of consecutive organizational group changes in an
+incident's event history.
+
+Organizational group changes must not be interpreted
+as formal escalations.
+
+Time-based metrics use minutes.
+Group change metrics use integer counts.
